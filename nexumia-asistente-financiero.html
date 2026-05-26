@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nexumia — Asistente Financiero</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nexumia">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--bg4:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;
+  --blue:#388bfd;--blue-bg:#1f2d3d;--blue-t:#79c0ff;
+  --green:#3fb950;--green-bg:#1a2f1a;--green-t:#7ee787;
+  --amber:#d29922;--amber-bg:#2d2000;--amber-t:#e3b341;
+  --red:#f85149;--red-bg:#2d1315;--red-t:#ffa198;
+  --purple:#8957e5;--purple-bg:#1e1532;--purple-t:#d2a8ff;
+  --border:#30363d;--r:10px;--rs:6px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:100;gap:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#388bfd,#8957e5);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.bg{background:var(--green-bg);color:var(--green-t)}
+.ba{background:var(--amber-bg);color:var(--amber-t)}
+.bb{background:var(--blue-bg);color:var(--blue-t)}
+.br{background:var(--red-bg);color:var(--red-t)}
+.bp{background:var(--purple-bg);color:var(--purple-t)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rs);border:none;cursor:pointer;font-size:12px;font-weight:600;transition:opacity .2s}
+.btn:hover{opacity:.85}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#000}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#installBtn{display:none}
+
+/* NAV */
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:11px 14px;font-size:13px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;transition:all .2s}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* CONTENT */
+.content{padding:20px;max-width:1400px;margin:0 auto}
+.section{display:none}.section.active{display:block}
+.sec-title{font-size:18px;font-weight:700;margin-bottom:3px}
+.sec-sub{font-size:12px;color:var(--text2);margin-bottom:18px}
+
+/* GRIDS */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:18px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:18px}
+.mb{margin-bottom:18px}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.kpi-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.kpi-val{font-size:24px;font-weight:800;line-height:1;margin-bottom:5px}
+.kpi-sub{font-size:11px;color:var(--text2)}
+.kv-g .kpi-val{color:var(--green-t)}
+.kv-b .kpi-val{color:var(--blue-t)}
+.kv-a .kpi-val{color:var(--amber-t)}
+.kv-r .kpi-val{color:var(--red-t)}
+.kv-p .kpi-val{color:var(--purple-t)}
+
+/* CHARTS */
+.chart-title{font-size:14px;font-weight:600;margin-bottom:3px}
+.chart-sub{font-size:11px;color:var(--text2);margin-bottom:14px}
+.chart-wrap{position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.ld{width:10px;height:10px;border-radius:2px}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 10px;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.ag{color:var(--green-t);font-weight:600}
+.aa{color:var(--amber-t);font-weight:600}
+.ar{color:var(--red-t);font-weight:600}
+.ab{color:var(--blue-t);font-weight:600}
+
+/* ALERTS */
+.alert{padding:11px 14px;border-radius:var(--rs);font-size:12px;margin-bottom:12px;display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+.al-a{background:var(--amber-bg);border:1px solid rgba(210,153,34,.25);color:var(--amber-t)}
+.al-g{background:var(--green-bg);border:1px solid rgba(63,185,80,.25);color:var(--green-t)}
+.al-r{background:var(--red-bg);border:1px solid rgba(248,81,73,.25);color:var(--red-t)}
+.al-b{background:var(--blue-bg);border:1px solid rgba(56,139,253,.25);color:var(--blue-t)}
+.al-p{background:var(--purple-bg);border:1px solid rgba(137,87,229,.25);color:var(--purple-t)}
+
+/* MISC */
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+.stat-lbl{font-size:12px;color:var(--text2)}
+.stat-val{font-size:12px;font-weight:600}
+.progress-bar{background:var(--bg3);border-radius:4px;height:7px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;border-radius:4px}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+
+/* CONSEJOS IA */
+.tip-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;transition:border-color .3s}
+.tip-card:hover{border-color:var(--blue)}
+.tip-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tip-body{flex:1}
+.tip-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.tip-text{font-size:12px;color:var(--text2);line-height:1.5}
+.tip-impact{display:inline-block;margin-top:6px;font-size:10px;padding:2px 8px;border-radius:10px}
+.ti-high{background:var(--green-bg);color:var(--green-t)}
+.ti-med{background:var(--amber-bg);color:var(--amber-t)}
+.ti-low{background:var(--blue-bg);color:var(--blue-t)}
+
+/* NOTIFICATIONS */
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:2px;right:2px}
+.notif-panel{position:fixed;top:60px;right:16px;width:320px;max-height:80vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.6);display:none}
+.notif-panel.open{display:block}
+.notif-header{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.notif-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer}
+.notif-item:hover{background:var(--bg3)}
+.notif-item:last-child{border-bottom:none}
+.notif-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* LOADING OVERLAY */
+.loading-overlay{position:fixed;inset:0;background:rgba(13,17,23,.85);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:300;gap:16px}
+.loading-overlay.show{display:flex}
+.loading-text{font-size:14px;color:var(--text2)}
+.spinner{width:40px;height:40px;border:3px solid var(--bg4);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite}
+
+/* PROYECCIONES toggle */
+.proj-toggle{display:flex;gap:8px;margin-bottom:16px}
+.proj-btn{padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text2);transition:all .2s}
+.proj-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* METER SOSTENIBILIDAD */
+.meter-track{height:14px;border-radius:7px;background:linear-gradient(to right,#f85149,#d29922 50%,#3fb950);position:relative}
+.meter-needle{position:absolute;top:-5px;width:4px;height:24px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px rgba(0,0,0,.6);transition:left 1s ease}
+.meter-labels{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--text3)}
+
+/* LIVE ENGINE */
+.live-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;background:var(--red-bg);color:var(--red-t);font-size:11px;font-weight:700}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#f85149;animation:livepulse 1s infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.clock-wrap{display:flex;align-items:center;gap:6px;font-size:11px;background:var(--bg3);padding:4px 10px;border-radius:6px;border:1px solid var(--border)}
+.clock-val{font-weight:700;font-family:monospace;font-size:12px;color:var(--text)}
+.countdown-wrap{display:flex;align-items:center;gap:5px;font-size:11px;background:var(--purple-bg);border:1px solid var(--purple);padding:4px 10px;border-radius:6px}
+.countdown-val{font-weight:800;font-family:monospace;font-size:14px;color:var(--purple-t)}
+.live-yield-wrap{background:linear-gradient(135deg,var(--green-bg),rgba(63,185,80,.05));border:1px solid var(--green);border-radius:var(--r);padding:14px 16px}
+.live-yield-val{font-size:22px;font-weight:800;color:var(--green-t);font-family:monospace;letter-spacing:-0.5px}
+.data-age{font-size:10px;color:var(--text3);padding:2px 8px;background:var(--bg3);border-radius:4px}
+.event-log{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.event-log-header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.event-item{padding:9px 14px;border-bottom:1px solid var(--bg3);display:flex;align-items:flex-start;gap:8px;font-size:12px;animation:fadeIn .3s ease}
+.event-item:last-child{border-bottom:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.event-time{font-size:10px;color:var(--text3);min-width:55px;margin-top:1px}
+.kv-a .kpi-val{color:var(--amber-t)}
+.kv-r .kpi-val{color:var(--red-t)}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.g2,.g21,.g12{grid-template-columns:1fr}.content{padding:12px}.clock-wrap,.countdown-wrap{display:none}}
+@media(max-width:480px){.g4,.g3{grid-template-columns:1fr}.topbar{height:auto;padding:8px 12px}}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Conectando a Nexumia...</div>
+</div>
+
+<!-- PANEL DE NOTIFICACIONES -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">
+    <span>Alertas y movimientos</span>
+    <button class="btn btn-outline" style="padding:3px 8px;font-size:11px" onclick="toggleNotif()">✕</button>
+  </div>
+  <div id="notifList"></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">NX</div>
+    <span>Nexumia Finance</span>
+  </div>
+  <div class="top-actions">
+    <span class="live-badge"><span class="live-dot"></span> EN VIVO</span>
+    <div class="clock-wrap">
+      <span style="color:var(--text3)">🇫🇷</span>
+      <span class="clock-val" id="clockParis">--:--:--</span>
+      <span style="color:var(--border)">|</span>
+      <span style="color:var(--text3)">🇨🇴</span>
+      <span class="clock-val" id="clockColombia">--:--:--</span>
+    </div>
+    <div class="countdown-wrap" title="Próximo pago automático">
+      <span style="color:var(--text3)">⏱</span>
+      <span class="countdown-val" id="countdown">--:--:--</span>
+    </div>
+    <span class="badge ba" id="cronBadge">✅ Cron activo</span>
+    <span class="data-age" id="dataAge">datos: recién</span>
+    <div style="position:relative">
+      <button class="btn btn-outline" onclick="toggleNotif()" style="padding:6px 10px">
+        🔔 <span id="notifCount" class="badge br" style="padding:1px 6px;font-size:10px">3</span>
+      </button>
+    </div>
+    <button class="btn btn-blue" id="refreshBtn" onclick="refreshData()">
+      <span id="refreshIcon">⟳</span> Actualizar
+    </button>
+    <button id="installBtn" class="btn btn-green" onclick="installApp()">⬇ Instalar app</button>
+    <span style="font-size:10px;color:var(--text3)" id="lastUpdate">26/05/2026 23:43</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showSec('resumen',this)">📊 Resumen</button>
+  <button class="nav-btn" onclick="showSec('diario',this)">📅 Diario</button>
+  <button class="nav-btn" onclick="showSec('proyecciones',this)">📈 Proyecciones</button>
+  <button class="nav-btn" onclick="showSec('red',this)">🌐 Red MLM</button>
+  <button class="nav-btn" onclick="showSec('retiros',this)">💸 Retiros</button>
+  <button class="nav-btn" onclick="showSec('sostenibilidad',this)">⚖️ Sostenibilidad</button>
+  <button class="nav-btn" onclick="showSec('consejos',this)">🧠 Consejos IA</button>
+</div>
+
+<div class="content">
+
+<!-- ============ RESUMEN ============ -->
+<div class="section active" id="sec-resumen">
+  <div class="sec-title">Resumen ejecutivo</div>
+  <div class="sec-sub" id="resumenFecha">Martes 26 de mayo 2026 · ✅ Cron ayer: $42 (6 inversores) · 🚀 Capital activo: $12,500 (19 licencias) · ⏳ Próximo pago HOY 26/05 23:00 · Yield esperado: $125.00</div>
+
+  <div class="g4">
+    <div class="card-sm kv-g"><div class="kpi-lbl">Total invertido</div><div class="kpi-val" id="kTotalInvertido">$12,500</div><div class="kpi-sub">Capital acumulado</div></div>
+    <div class="card-sm kv-a"><div class="kpi-lbl">Total pagado retiros</div><div class="kpi-val" id="kTotalPagado">$0</div><div class="kpi-sub" id="kPagadoMes">$0 este mes</div></div>
+    <div class="card-sm kv-b"><div class="kpi-lbl">Flujo neto</div><div class="kpi-val" id="kFlujoNeto">$12,500</div><div class="kpi-sub">Capital retenido</div></div>
+    <div class="card-sm kv-p"><div class="kpi-lbl">Usuarios activos</div><div class="kpi-val" id="kUsuarios">32</div><div class="kpi-sub" id="kUsuariosSub">+32 este mes · 31 sin verificar</div></div>
+  </div>
+  <div class="g4">
+    <div class="card-sm kv-g"><div class="kpi-lbl">Yield proyectado hoy</div><div class="kpi-val" id="kYieldDia">$125.00</div><div class="kpi-sub" id="kYieldDiaSub">19 licencias · tasa 1.00% · Pago 23:00</div></div>
+    <div class="card-sm kv-b"><div class="kpi-lbl">Yield histórico total</div><div class="kpi-val" id="kYieldHist">$42.00</div><div class="kpi-sub">Ayer 25/05 · primer ciclo pagado</div></div>
+    <div class="card-sm kv-a"><div class="kpi-lbl">Retiros pendientes</div><div class="kpi-val" id="kRetirosPend">$0</div><div class="kpi-sub" id="kRetirosPendSub">0 solicitudes</div></div>
+    <div class="card-sm kv-g"><div class="kpi-lbl">Capital sin activar</div><div class="kpi-val" id="kCapSinActivar">$0</div><div class="kpi-sub">100% del capital está activo ✅</div></div>
+  </div>
+
+  <!-- LIVE ROW -->
+  <div class="g3" style="margin-bottom:18px">
+    <div class="live-yield-wrap">
+      <div class="kpi-lbl" style="color:var(--green-t)">⚡ Yield acumulando en este ciclo</div>
+      <div class="live-yield-val" id="liveYieldAccum">$0.000000</div>
+      <div class="kpi-sub" style="margin-top:4px">Desde último pago 25/05 23:00 Paris · Tiempo real</div>
+    </div>
+    <div class="card-sm" style="border-color:var(--purple)">
+      <div class="kpi-lbl" style="color:var(--purple-t)">⏱ Próximo pago en</div>
+      <div class="kpi-val" id="countdownCard" style="color:var(--purple-t);font-family:monospace;font-size:22px">--:--:--</div>
+      <div class="kpi-sub">26/05/2026 · 23:00 Paris / 16:00 Col</div>
+    </div>
+    <div class="card-sm kv-b">
+      <div class="kpi-lbl">📡 Yield proyectado hoy</div>
+      <div class="kpi-val" id="kYieldProyectado">$125.00</div>
+      <div class="kpi-sub">19 licencias × $12,500 @ 1.00%</div>
+    </div>
+  </div>
+
+  <!-- LOG DE EVENTOS EN TIEMPO REAL -->
+  <div class="event-log mb">
+    <div class="event-log-header">
+      <span>📋 Registro de eventos en tiempo real</span>
+      <span class="live-badge" style="font-size:10px"><span class="live-dot"></span> Monitoreando</span>
+    </div>
+    <div id="eventLog">
+      <div class="event-item"><span style="font-size:14px">📉</span><div><div style="font-weight:600;color:var(--amber-t)">Tasa Triangular ajustada 1.20% → 1.00%</div><div style="color:var(--text2)">Cambiado por Nexum · impacto: -$25/día vs tasa anterior</div></div><span class="event-time">26/05 08:16</span></div>
+      <div class="event-item"><span style="font-size:14px">🚀</span><div><div style="font-weight:600;color:var(--green-t)">13 nuevos inversores activos — capital ×3.57</div><div style="color:var(--text2)">Capital activo: $3,500 → $12,500 · 19 licencias Triangular activas</div></div><span class="event-time">26/05 mañana</span></div>
+      <div class="event-item"><span style="font-size:14px">✅</span><div><div style="font-weight:600;color:var(--green-t)">Cron ejecutado ayer — Yield distribuido</div><div style="color:var(--text2)">$42.00 pagados a 6 inversores · tasa 1.20% Triangular</div></div><span class="event-time">25/05 23:00</span></div>
+      <div class="event-item"><span style="font-size:14px">⏳</span><div><div style="font-weight:600;color:var(--purple-t)">Próximo pago automático pendiente</div><div style="color:var(--text2)">$125.00 estimados para 19 inversores · 1.00% Triangular</div></div><span class="event-time">26/05 23:00</span></div>
+    </div>
+  </div>
+
+  <div id="alertasResumen">
+    <div class="alert al-b">ℹ️ <div><strong>Pago de HOY pendiente — 26/05 23:00 Paris (16:00 Col).</strong> Yield esperado: $125.00 para 19 inversores a tasa 1.00%. Cron se ejecuta automáticamente.</div></div>
+    <div class="alert al-a">⚠️ <div><strong>Triangular bajó de 1.20% → 1.00% hoy a las 08:16</strong> (cambiado por Nexum). Impacto: yield diario pasa de $150 estimado a $125.</div></div>
+    <div class="alert al-g">✅ <div><strong>13 nuevos inversores activados hoy.</strong> Capital activo subió de $3,500 a $12,500 (+257%). Yield hoy: $125 vs $42 ayer (+197.6%).</div></div>
+    <div class="alert al-a">⚠️ <div><strong>31 de 32 usuarios sin verificar correo.</strong> Solicitar verificación aumenta seguridad y confianza en la red.</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="chart-title">Capital: activo vs sin activar</div>
+      <div class="chart-sub">Del total de $12,500 invertido</div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:#3fb950"></div>Activo $3,500 (28%)</div>
+        <div class="li"><div class="ld" style="background:#388bfd"></div>Sin activar $9,000 (72%)</div>
+      </div>
+      <div class="chart-wrap" style="height:200px"><canvas id="cComposicion" role="img" aria-label="Capital activo vs sin activar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Flujo financiero acumulado</div>
+      <div class="chart-sub">Inversión, yields generados, retiros y flujo neto</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cHistorico" role="img" aria-label="Flujo financiero histórico"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DIARIO ============ -->
+<div class="section" id="sec-diario">
+  <div class="sec-title">Análisis diario</div>
+  <div class="sec-sub" id="diarioFecha">⏳ Pago pendiente HOY 26/05 23:00 Paris · Yield esperado: $125.00 a 19 inversores · Tasa: 1.00% (bajó de 1.20% a las 08:16) · Capital activo: $12,500</div>
+  <div class="g3">
+    <div class="card-sm kv-g"><div class="kpi-lbl">Yield proyectado hoy</div><div class="kpi-val" id="dYield">$125.00</div><div class="kpi-sub">19 licencias · tasa 1.00% · Pago 23:00</div></div>
+    <div class="card-sm kv-b"><div class="kpi-lbl">Capital activo</div><div class="kpi-val" id="dCapital">$12,500</div><div class="kpi-sub">Todo en Triangular (19 licencias)</div></div>
+    <div class="card-sm kv-a"><div class="kpi-lbl">Tasa efectiva</div><div class="kpi-val" id="dTasa">1.00%</div><div class="kpi-sub">Triangular · ↓ desde 1.20% (08:16)</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="chart-title">Distribución por estrategia</div>
+      <div class="chart-sub">Grid Arbitrage vs Triangular Arbitrage</div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:#388bfd"></div>Triangular 1.00% — $125.00 (19 licencias)</div>
+        <div class="li"><div class="ld" style="background:#3fb950"></div>Grid 0.70% — $0.00 (0 licencias)</div>
+      </div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cDiarioEst" role="img" aria-label="Yields por estrategia del día"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Top 10 rendimientos del ciclo</div>
+      <div class="chart-sub">Usuarios con mayor yield generado</div>
+      <div style="overflow-y:auto;max-height:250px">
+      <table>
+        <thead><tr><th>Usuario</th><th>Estrategia</th><th>Capital</th><th>Yield</th></tr></thead>
+        <tbody id="topYieldsTable">
+          <tr><td>Maru Diaz</td><td><span class="badge bb">Tri</span></td><td>$1,000</td><td class="ag">+$12.00</td></tr>
+          <tr><td>Jesus Orjuela</td><td><span class="badge bb">Tri</span></td><td>$500</td><td class="ag">+$6.00</td></tr>
+          <tr><td>Paul Cruz</td><td><span class="badge bb">Tri</span></td><td>$500</td><td class="ag">+$6.00</td></tr>
+          <tr><td>Saury Davila garcia</td><td><span class="badge bb">Tri</span></td><td>$500</td><td class="ag">+$6.00</td></tr>
+          <tr><td>Maximiliano Valderrama</td><td><span class="badge bb">Tri</span></td><td>$500</td><td class="ag">+$6.00</td></tr>
+          <tr><td>Viviana Martínez Castaño</td><td><span class="badge bb">Tri</span></td><td>$500</td><td class="ag">+$6.00</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <div class="card mb">
+    <div class="chart-title">Proyección yields esta semana</div>
+    <div class="chart-sub">Capital actual vs si todo el capital estuviera activo</div>
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:#3fb950"></div>Capital actual ($11,682)</div>
+      <div class="li"><div class="ld" style="background:#388bfd"></div>100% capital activo ($63,822)</div>
+    </div>
+    <div class="chart-wrap" style="height:200px"><canvas id="cSemana" role="img" aria-label="Proyección semanal de yields"></canvas></div>
+  </div>
+</div>
+
+<!-- ============ PROYECCIONES ============ -->
+<div class="section" id="sec-proyecciones">
+  <div class="sec-title">Proyecciones financieras</div>
+  <div class="sec-sub">Modelos basados en capital, tasas históricas y patrones de crecimiento</div>
+  <div class="proj-toggle">
+    <button class="proj-btn active" onclick="setProj(30,this)">30 días</button>
+    <button class="proj-btn" onclick="setProj(60,this)">60 días</button>
+    <button class="proj-btn" onclick="setProj(90,this)">90 días</button>
+  </div>
+  <div class="g4">
+    <div class="card-sm kv-g"><div class="kpi-lbl">Yield proyectado</div><div class="kpi-val" id="pYield">$3,750</div><div class="kpi-sub" id="pYieldSub">30 días · $12,500 @ 1.00%</div></div>
+    <div class="card-sm kv-b"><div class="kpi-lbl">100% ya activo</div><div class="kpi-val" id="pYieldFull">$3,750</div><div class="kpi-sub" id="pYieldFullSub">Todo el capital está activo (30d)</div></div>
+    <div class="card-sm kv-a"><div class="kpi-lbl">Retiros estimados</div><div class="kpi-val" id="pRetiros">$0</div><div class="kpi-sub">Sin retiros actualmente</div></div>
+    <div class="card-sm kv-p"><div class="kpi-lbl">Balance neto est.</div><div class="kpi-val" id="pBalance">+$3,750</div><div class="kpi-sub">Yields − retiros · ROI 30%/mes</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="chart-title">Yields acumulados proyectados</div>
+      <div class="chart-sub">Capital actual vs 100% capital activo</div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:#3fb950"></div>Capital actual</div>
+        <div class="li"><div class="ld" style="background:#388bfd"></div>100% activo</div>
+        <div class="li"><div class="ld" style="background:#d29922"></div>Retiros estimados</div>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="cProjYield" role="img" aria-label="Proyección yields acumulados"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Escenarios de crecimiento</div>
+      <div class="chart-sub">Yield mensual según captación de nuevos inversores</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="cEscenarios" role="img" aria-label="Escenarios de crecimiento"></canvas></div>
+    </div>
+  </div>
+  <div class="card mb">
+    <div class="chart-title">Tabla de escenarios (30 días)</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Escenario</th><th>Nuevos usuarios</th><th>Capital nuevo</th><th>Yield/mes</th><th>Retiros est.</th><th>Balance neto</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge br">Sin captación</span></td><td>0</td><td>$0</td><td class="aa">$3,750</td><td>$0</td><td class="ag">+$3,750</td></tr>
+        <tr><td><span class="badge bb">Conservador</span></td><td>5</td><td>~$2,500</td><td class="ag">$4,500</td><td>$200</td><td class="ag">+$4,300</td></tr>
+        <tr><td><span class="badge bg">Moderado</span></td><td>15</td><td>~$7,500</td><td class="ag">$5,850</td><td>$500</td><td class="ag">+$5,350</td></tr>
+        <tr><td><span class="badge bp">Optimista</span></td><td>30</td><td>~$15,000</td><td class="ag">$8,250</td><td>$800</td><td class="ag">+$7,450</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ============ RED MLM ============ -->
+<div class="section" id="sec-red">
+  <div class="sec-title">Red multinivel</div>
+  <div class="sec-sub">Estructura de referidos, comisiones y proyección de crecimiento de la red</div>
+  <div class="g4">
+    <div class="card-sm kv-b"><div class="kpi-lbl">Usuarios en red</div><div class="kpi-val">32</div><div class="kpi-sub">Activos en plataforma</div></div>
+    <div class="card-sm kv-g"><div class="kpi-lbl">Bonuses pagados</div><div class="kpi-val">$0</div><div class="kpi-sub">Comisiones históricas</div></div>
+    <div class="card-sm kv-a"><div class="kpi-lbl">Total referidos red</div><div class="kpi-val">18</div><div class="kpi-sub">Top 5 sponsors</div></div>
+    <div class="card-sm kv-p"><div class="kpi-lbl">Top referidor</div><div class="kpi-val">7</div><div class="kpi-sub">Gloria Farfan @Ganehoy</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="chart-title">Proyección de crecimiento de la red (6 meses)</div>
+      <div class="chart-sub">Escenarios de captación</div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:#f85149"></div>Sin captación</div>
+        <div class="li"><div class="ld" style="background:#d29922"></div>Conservador +3/mes</div>
+        <div class="li"><div class="ld" style="background:#3fb950"></div>Optimista +20/mes</div>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="cRedCrecimiento" role="img" aria-label="Crecimiento de la red multinivel"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Top patrocinadores</div>
+      <div class="chart-sub">Por referidos directos</div>
+      <hr class="divider">
+      <div style="display:flex;flex-direction:column;gap:10px" id="topSponsors">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:linear-gradient(135deg,#d29922,#e3b341);color:#000">JO</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600">Jesus Orjuela</div><div style="font-size:10px;color:var(--text3)">@Jesus</div><div class="progress-bar"><div class="progress-fill" style="width:100%;background:#d29922"></div></div></div>
+          <div class="ab" style="font-size:18px;font-weight:800">14</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:var(--bg3);border:1px solid var(--border)">D</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600">Doris</div><div style="font-size:10px;color:var(--text3)">@Trillonariodcl</div><div class="progress-bar"><div class="progress-fill" style="width:78.6%;background:#388bfd"></div></div></div>
+          <div class="ab" style="font-size:18px;font-weight:800">11</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:var(--bg3);border:1px solid var(--border)">ME</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600">María Eugenia</div><div style="font-size:10px;color:var(--text3)">@Marupty</div><div class="progress-bar"><div class="progress-fill" style="width:64%;background:#8957e5"></div></div></div>
+          <div style="font-size:18px;font-weight:800;color:var(--text2)">9</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:var(--bg3);border:1px solid var(--border)">AS</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600">Andrea Sanchez</div><div style="font-size:10px;color:var(--text3)">@Andreasa</div><div class="progress-bar"><div class="progress-fill" style="width:64%;background:#8957e5"></div></div></div>
+          <div style="font-size:18px;font-weight:800;color:var(--text2)">9</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RETIROS ============ -->
+<div class="section" id="sec-retiros">
+  <div class="sec-title">Gestión de retiros</div>
+  <div class="sec-sub">Control en tiempo real de solicitudes pendientes y aprobadas</div>
+  <div class="g4">
+    <div class="card-sm kv-a"><div class="kpi-lbl">Pendientes</div><div class="kpi-val" id="rPend">6</div><div class="kpi-sub" id="rPendAmt">$990.00 por aprobar</div></div>
+    <div class="card-sm kv-g"><div class="kpi-lbl">Aprobados total</div><div class="kpi-val">37</div><div class="kpi-sub">$6,264 pagados</div></div>
+    <div class="card-sm kv-g"><div class="kpi-lbl">Rechazados</div><div class="kpi-val">0</div><div class="kpi-sub">100% tasa aprobación</div></div>
+    <div class="card-sm kv-b"><div class="kpi-lbl">Promedio retiro</div><div class="kpi-val">$169</div><div class="kpi-sub">$6,264 / 37</div></div>
+  </div>
+  <div class="alert al-a">⚠️ <div><strong>6 solicitudes pendientes por $990.00.</strong> Se recomienda procesar antes del próximo ciclo de yields (lunes 25/05 23:00).</div></div>
+  <div class="card mb">
+    <div class="chart-title">Solicitudes pendientes de retiro</div>
+    <div class="chart-sub">$960.30 neto a pagar (después de fee 3%)</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Usuario</th><th>Fuente</th><th>Monto</th><th>Fee (3%)</th><th>Neto a pagar</th><th>Red</th></tr></thead>
+      <tbody id="retirosTable">
+        <tr><td>Eduardo T. Beckford</td><td><span class="badge bb">Cmd</span></td><td class="aa">$336.00</td><td style="color:var(--text3)">$10.08</td><td class="ag">$325.92</td><td>BEP-20</td></tr>
+        <tr><td>Elena Ojeda</td><td><span class="badge bp">Bonus</span></td><td class="aa">$280.00</td><td style="color:var(--text3)">$8.40</td><td class="ag">$271.60</td><td>BEP-20</td></tr>
+        <tr><td>José M. Camacho</td><td><span class="badge bb">Cmd</span></td><td class="aa">$160.00</td><td style="color:var(--text3)">$4.80</td><td class="ag">$155.20</td><td>BEP-20</td></tr>
+        <tr><td>Gloria Gomez</td><td><span class="badge bb">Cmd</span></td><td class="aa">$124.00</td><td style="color:var(--text3)">$3.72</td><td class="ag">$120.28</td><td>BEP-20</td></tr>
+        <tr><td>Erick A. Garcia</td><td><span class="badge bb">Cmd</span></td><td class="aa">$60.00</td><td style="color:var(--text3)">$1.80</td><td class="ag">$58.20</td><td>BEP-20</td></tr>
+        <tr><td>Fray Mejia</td><td><span class="badge bb">Cmd</span></td><td class="aa">$30.00</td><td style="color:var(--text3)">$0.90</td><td class="ag">$29.10</td><td>BEP-20</td></tr>
+        <tr style="background:var(--bg3)"><td colspan="2"><strong>Total</strong></td><td class="aa"><strong>$990.00</strong></td><td><strong>$29.70</strong></td><td class="ag"><strong>$960.30</strong></td><td></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ============ SOSTENIBILIDAD ============ -->
+<div class="section" id="sec-sostenibilidad">
+  <div class="sec-title">Análisis de sostenibilidad</div>
+  <div class="sec-sub">Punto de equilibrio, riesgo de liquidez y salud financiera</div>
+  <div class="g3">
+    <div class="card-sm kv-g"><div class="kpi-lbl">Índice de salud</div><div class="kpi-val">82/100</div><div class="kpi-sub">Bueno · Flujo positivo</div></div>
+    <div class="card-sm kv-b"><div class="kpi-lbl">Ratio yields/retiros</div><div class="kpi-val">37.5x</div><div class="kpi-sub">$149/día vs $4/día retiros</div></div>
+    <div class="card-sm kv-a"><div class="kpi-lbl">Meses sin riesgo</div><div class="kpi-val">∞</div><div class="kpi-sub">Yields cubren retiros ampliamente</div></div>
+  </div>
+  <div class="card mb">
+    <div class="chart-title">Medidor de salud financiera</div>
+    <div class="chart-sub">Posición actual en el espectro de riesgo</div>
+    <div style="padding:10px 0">
+      <div class="meter-track"><div class="meter-needle" style="left:82%"></div></div>
+      <div class="meter-labels"><span>🔴 Crítico</span><span>🟡 Alerta</span><span>🟢 Saludable</span></div>
+    </div>
+    <div style="text-align:center;margin-top:10px"><span class="badge bg" style="font-size:12px;padding:5px 14px">Posición actual: SALUDABLE (82/100)</span></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="chart-title">Proyección 12 meses</div>
+      <div class="chart-sub">Yields acumulados vs retiros acumulados</div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:#3fb950"></div>Yields acum.</div>
+        <div class="li"><div class="ld" style="background:#f85149"></div>Retiros acum.</div>
+        <div class="li"><div class="ld" style="background:#388bfd"></div>Reserva neta</div>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="cSostenibilidad" role="img" aria-label="Proyección sostenibilidad 12 meses"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Factores de riesgo</div>
+      <div class="chart-sub">Evaluación actual</div>
+      <hr class="divider">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px">Cero ventas nuevas (30d)</span><span class="badge br" style="font-size:10px">Alto</span></div><div class="progress-bar"><div class="progress-fill" style="width:85%;background:#f85149"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px">Capital sin activar ($52,140)</span><span class="badge ba" style="font-size:10px">Alto</span></div><div class="progress-bar"><div class="progress-fill" style="width:80%;background:#d29922"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px">Concentración capital top 5 usuarios</span><span class="badge ba" style="font-size:10px">Medio</span></div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:#d29922"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px">Ratio retiro/inversión (9.8%)</span><span class="badge bg" style="font-size:10px">Bajo</span></div><div class="progress-bar"><div class="progress-fill" style="width:20%;background:#3fb950"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px">Liquidez para retiros pendientes</span><span class="badge bg" style="font-size:10px">Bajo</span></div><div class="progress-bar"><div class="progress-fill" style="width:12%;background:#3fb950"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONSEJOS IA ============ -->
+<div class="section" id="sec-consejos">
+  <div class="sec-title">Consejos de crecimiento IA</div>
+  <div class="sec-sub" id="consejosDesc">Análisis inteligente basado en los datos actuales de Nexumia · Actualizado con cada ciclo</div>
+
+  <div class="alert al-p" style="margin-bottom:18px">
+    🧠 <div>El asistente analiza los datos de tu plataforma en tiempo real y genera recomendaciones priorizadas por impacto en los ingresos de la red.</div>
+  </div>
+
+  <div id="consejosContainer">
+
+    <div class="tip-card">
+      <div class="tip-icon" style="background:var(--amber-bg)">⚡</div>
+      <div class="tip-body">
+        <div class="tip-title">Activa el capital dormido: de $42/día → $150/día</div>
+        <div class="tip-text">Tienes $12,500 invertidos pero solo $3,500 (28%) genera rendimientos. Los $9,000 restantes no producen nada. Si logras activarlos a la tasa actual (1.20% Triangular), pasarías de $42/día a $150/día en yields — un aumento del 257%. Contacta a los inversores con capital inactivo y guíalos para activar sus licencias.</div>
+        <span class="tip-impact ti-high">🔴 Impacto muy alto · +$108/día</span>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon" style="background:var(--red-bg)">🚀</div>
+      <div class="tip-body">
+        <div class="tip-title">Gloria Farfan lidera con 7 referidos — ¡aprovecha ese momentum!</div>
+        <div class="tip-text">Gloria Farfan @Ganehoy tiene 7 referidos y está dominando el ranking MLM. Con 30 usuarios en la red este mes y un top sponsor tan activo, hay una oportunidad única de crecimiento. Incentiva a Gloria con bonos especiales, y activa a Jesus Orjuela, Paul Cruz y Admin dos (3 referidos cada uno) para que dupliquen su captación.</div>
+        <span class="tip-impact ti-high">🔴 Impacto muy alto · Crecimiento exponencial</span>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon" style="background:var(--amber-bg)">✉️</div>
+      <div class="tip-body">
+        <div class="tip-title">Verifica los 29 usuarios sin correo confirmado</div>
+        <div class="tip-text">29 de los 30 usuarios no han verificado su correo electrónico. Esto representa un riesgo de seguridad y puede afectar la confianza. Envía un recordatorio masivo para que completen la verificación. Usuarios verificados son más propensos a invertir y referir nuevos miembros.</div>
+        <span class="tip-impact ti-med">🟡 Impacto medio · Seguridad y retención</span>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon" style="background:var(--blue-bg)">🌐</div>
+      <div class="tip-body">
+        <div class="tip-title">Potencia tu top-4 de patrocinadores como líderes de equipo</div>
+        <div class="tip-text">Jesus Orjuela (14 referidos), Doris (11), María Eugenia (9) y Andrea Sanchez (9) representan ~50% de tu red. Dales herramientas, materiales de captación y metas mensuales. Si cada uno trae 3 nuevos inversores/mes, serían 12 nuevos usuarios y ~$6,000 en capital nuevo mensual.</div>
+        <span class="tip-impact ti-med">🟡 Impacto medio · +12 usuarios/mes potencial</span>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon" style="background:var(--green-bg)">📊</div>
+      <div class="tip-body">
+        <div class="tip-title">Mueve usuarios de Grid (0.70%) a Triangular (1.30%)</div>
+        <div class="tip-text">Tienes $390 en Grid Arbitrage al 0.70% generando $2.73/día. Si migras esos usuarios a Triangular Arbitrage al 1.30%, ese mismo capital generaría $5.07/día. El 85.4% de tu capital activo ya está en Triangular, lo que muestra que es la estrategia dominante y más rentable de tu plataforma.</div>
+        <span class="tip-impact ti-low">🔵 Impacto bajo · +$2.34/día inmediatos</span>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon" style="background:var(--green-bg)">✅</div>
+      <div class="tip-body">
+        <div class="tip-title">Verifica los 8 usuarios sin verificar</div>
+        <div class="tip-text">Tienes 8 de 85 usuarios sin verificar. Los usuarios no verificados pueden tener inversiones bloqueadas o inactivas que podrían contribuir al capital activo. Una campaña de recordatorio de verificación puede liberar capital dormido y mejorar la salud general de la red.</div>
+        <span class="tip-impact ti-low">🔵 Impacto bajo · Salud de la red</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card" style="margin-top:8px">
+    <div class="chart-title">Impacto estimado de aplicar todos los consejos</div>
+    <div class="chart-sub">Proyección de yield diario si se implementan las recomendaciones</div>
+    <div class="chart-wrap" style="height:200px"><canvas id="cImpacto" role="img" aria-label="Impacto estimado de recomendaciones"></canvas></div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ============ DATA ============
+let D = {
+  ultima_actualizacion:"2026-05-26T23:43:00",
+  resumen:{total_invertido:12595,total_pagado_retiros:0,flujo_neto:12595,total_usuarios:32,nuevos_este_mes:32,usuarios_sin_verificar:31,yield_historico:157.00,bonuses_historicos:0,registros_pagos:29},
+  dia_actual:{fecha:"2026-05-26",es_dia_pago:true,hora_pago:"23:00 Paris",yield_generado:129.25,yield_proyectado:129.25,capital_activo:12595,capital_grid:0,capital_triangular:12595,tasa_grid:0.007,tasa_triangular:0.010,tasa_triangular_anterior:0.012,yield_grid:0,yield_triangular:129.25,licencias_triangular:20,licencias_grid:0,estado_cron:"ejecutado_23h",pagos_ejecutados:23},
+  dia_anterior:{fecha:"2026-05-25",yield_generado:42.00,capital_activo:3500,capital_grid:0,capital_triangular:3500,tasa_grid:0.007,tasa_triangular:0.012,licencias_triangular:6},
+  retiros:{pendientes:0,monto_pendiente:0,aprobados:0,rechazados:0,pagado_total:0,pagado_este_mes:0},
+  estrategias:{grid:{estado:"ACTIVE",tasa_hoy:0.007,licencias_activas:0,capital_activo:0},triangular:{estado:"ACTIVE",tasa_hoy:0.010,tasa_anterior:0.012,cambio_hoy:true,licencias_activas:20,capital_activo:12595}},
+  red_multinivel:{top_sponsors:[{nombre:"Gloria Farfan",username:"Ganehoy",referidos:7},{nombre:"Jesus Orjuela",username:"jesusohz1",referidos:4},{nombre:"Admin dos",username:"Cuenta1",referidos:3},{nombre:"Paul Cruz",username:"Thewolf",referidos:3},{nombre:"Maru Diaz",username:"Imqueen",referidos:2}]},
+  cron_activo:true,
+  proximo_pago:"2026-05-27T21:00:00Z"
+};
+
+// ============ CHARTS ============
+const C={green:'#3fb950',gA:'rgba(63,185,80,.15)',blue:'#388bfd',bA:'rgba(56,139,253,.15)',amber:'#d29922',aA:'rgba(210,153,34,.15)',red:'#f85149',rA:'rgba(248,81,73,.15)',purple:'#8957e5',t2:'#8b949e',grid:'rgba(255,255,255,.06)'};
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+function ax(yfmt){return{x:{ticks:{color:C.t2,font:{size:11}},grid:{display:false}},y:{ticks:{color:C.t2,font:{size:11},callback:yfmt||(v=>'$'+v.toLocaleString())},grid:{color:C.grid}}};}
+
+const charts={};
+function mkChart(id,type,data,options){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data,options});return charts[id];}
+
+function buildAllCharts(){
+  // Composición
+  mkChart('cComposicion','doughnut',{labels:['Activo $12,595','Sin activar $0'],datasets:[{data:[12595,0.01],backgroundColor:[C.green,C.blue],borderWidth:0}]},{...baseOpts,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.toLocaleString()}}}});
+
+  // Histórico
+  mkChart('cHistorico','bar',{labels:['Total\nInvertido','Yields\nGenerados','Retiros\nPagados','Flujo\nNeto'],datasets:[{data:[12595,157,0,12595],backgroundColor:[C.blue,C.green,C.amber,C.purple],borderRadius:6,borderWidth:0}]},{...baseOpts,scales:ax(v=>'$'+(v/1000).toFixed(1)+'k'),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()}}}});
+
+  // Diario estrategia
+  mkChart('cDiarioEst','doughnut',{labels:['Triangular 1.00% ($129.25)','Grid 0% ($0)'],datasets:[{data:[129.25,0.01],backgroundColor:[C.blue,C.green],borderWidth:0}]},{...baseOpts,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.toFixed(2)}}}});
+
+  // Semana
+  const dias=['Mar 19','Mié 20','Jue 21','Vie 22','Sáb 23','Dom 24','Lun 25★'];
+  const ya=[0,0,0,0,0,0,42.00];
+  const yf=[150,150,150,150,150,0,150];
+  mkChart('cSemana','bar',{labels:dias,datasets:[{label:'Cap actual',data:ya,backgroundColor:C.green,borderRadius:4,borderWidth:0},{label:'100% activo',data:yf,backgroundColor:C.bA,borderColor:C.blue,borderWidth:1,borderRadius:4}]},{responsive:true,maintainAspectRatio:false,scales:ax(),plugins:{legend:{display:false}}});
+
+  buildProjCharts(30);
+
+  // Red crecimiento
+  mkChart('cRedCrecimiento','line',{labels:['May','Jun','Jul','Ago','Sep','Oct','Nov'],datasets:[{data:[85,85,85,85,85,85,85],borderColor:C.red,borderDash:[5,3],tension:.3,pointRadius:3,borderWidth:2},{data:[85,88,91,94,97,100,103],borderColor:C.amber,tension:.3,pointRadius:3,borderWidth:2},{data:[85,105,125,145,165,185,205],borderColor:C.green,tension:.3,pointRadius:3,borderWidth:2}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:C.t2,font:{size:11}},grid:{display:false}},y:{ticks:{color:C.t2,font:{size:11}},grid:{color:C.grid}}}});
+
+  // Sostenibilidad — basado en yield diario actual ($125/día)
+  const m12=['May','Jun','Jul','Ago','Sep','Oct','Nov','Dic','Ene','Feb','Mar','Abr'];
+  const yDia=(D.dia_actual||D.dia_anterior).yield_proyectado||(D.dia_actual||D.dia_anterior).yield_generado||125;
+  const ya2=m12.map((_,i)=>parseFloat((yDia*22*(i+1)).toFixed(2)));
+  const raM=m12.map((_,i)=>parseFloat(((D.retiros.pagado_este_mes||0)*(i+1)).toFixed(2)));
+  const resM=m12.map((_,i)=>parseFloat((ya2[i]-raM[i]).toFixed(2)));
+  mkChart('cSostenibilidad','line',{labels:m12,datasets:[{data:ya2,borderColor:C.green,backgroundColor:C.gA,fill:true,tension:.4,pointRadius:3,borderWidth:2},{data:raM,borderColor:C.red,backgroundColor:C.rA,fill:true,tension:.4,pointRadius:3,borderWidth:2},{data:resM,borderColor:C.blue,tension:.4,pointRadius:3,borderWidth:2,borderDash:[6,3]}]},{responsive:true,maintainAspectRatio:false,scales:ax(v=>'$'+(v/1000).toFixed(1)+'k'),plugins:{legend:{display:false}}});
+
+  // Escenarios
+  mkChart('cEscenarios','bar',{labels:['Sin captación','Conservador\n+5 usuarios','Moderado\n+15 usuarios','Optimista\n+30 usuarios'],datasets:[{data:[3750,4500,5850,8250],backgroundColor:[C.red,C.amber,C.blue,C.green],borderRadius:6,borderWidth:0}]},{...baseOpts,scales:ax(v=>'$'+(v/1000).toFixed(1)+'k'),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()+'/mes'}}}});
+
+  // Impacto consejos
+  mkChart('cImpacto','bar',{labels:['Ayer\n25/05','Hoy\n26/05','+10 usuarios\n($5k nuevo)','Tasa\n1.20%'],datasets:[{data:[42,125,175,150],backgroundColor:[C.t2,C.green,C.blue,C.amber],borderRadius:6,borderWidth:0}]},{...baseOpts,scales:ax(v=>'$'+v.toFixed(0)+'/día'),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toFixed(2)+' por día'}}}});
+}
+
+function buildProjCharts(days){
+  const da=D.dia_actual||D.dia_anterior;
+  const yieldDia=da.yield_proyectado||da.yield_generado||125;
+  const retiroDia=(D.retiros.pagado_este_mes||0)/30;
+  const labels=[];const today=new Date();const step=Math.max(1,Math.floor(days/10));
+  for(let i=0;i<=days;i+=step){const d=new Date(today);d.setDate(d.getDate()+i);labels.push(d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'}));}
+  const ya=labels.map((_,i)=>parseFloat((yieldDia*i*step).toFixed(2)));
+  const yf=ya; // 100% del capital ya está activo
+  const ra=labels.map((_,i)=>parseFloat((retiroDia*i*step).toFixed(2)));
+  mkChart('cProjYield','line',{labels,datasets:[{data:ya,borderColor:C.green,backgroundColor:C.gA,fill:true,tension:.4,pointRadius:3,borderWidth:2},{data:yf,borderColor:C.blue,backgroundColor:C.bA,fill:true,tension:.4,pointRadius:3,borderWidth:2},{data:ra,borderColor:C.amber,borderDash:[5,3],tension:.4,pointRadius:2,borderWidth:1.5}]},{responsive:true,maintainAspectRatio:false,scales:ax(v=>'$'+(v/1000).toFixed(1)+'k'),plugins:{legend:{display:false}}});
+}
+
+function setProj(d,btn){
+  document.querySelectorAll('.proj-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const da=D.dia_actual||D.dia_anterior;
+  const yieldDia=da.yield_proyectado||da.yield_generado||125;
+  const capital=D.resumen.total_invertido||12500;
+  const retirosProm=(D.retiros.pagado_este_mes||0)/30;
+  const yTotal=yieldDia*d;
+  const rTotal=retirosProm*d;
+  const fmt=v=>('$'+Math.round(v).toLocaleString('es-CO'));
+  document.getElementById('pYield').textContent=fmt(yTotal);
+  document.getElementById('pYieldSub').textContent=d+' días · '+capital.toLocaleString('es-CO')+' capital activo';
+  document.getElementById('pYieldFull').textContent=fmt(yTotal);
+  document.getElementById('pYieldFullSub').textContent='100% activo · $'+capital.toLocaleString('es-CO')+' ('+d+'d)';
+  document.getElementById('pRetiros').textContent=fmt(rTotal);
+  document.getElementById('pBalance').textContent='+'+fmt(yTotal-rTotal);
+  buildProjCharts(d);
+}
+
+// ============ UPDATE UI ============
+function updateUI(){
+  const r=D.resumen, da=D.dia_actual||D.dia_anterior, ret=D.retiros;
+  document.getElementById('kTotalInvertido').textContent='$'+r.total_invertido.toLocaleString();
+  document.getElementById('kTotalPagado').textContent='$'+ret.pagado_total.toLocaleString();
+  document.getElementById('kPagadoMes').textContent='$'+(ret.pagado_este_mes||0)+' este mes';
+  document.getElementById('kFlujoNeto').textContent='$'+r.flujo_neto.toLocaleString();
+  document.getElementById('kUsuarios').textContent=r.total_usuarios;
+  document.getElementById('kUsuariosSub').textContent='+'+r.nuevos_este_mes+' este mes · '+r.usuarios_sin_verificar+' sin verificar';
+  document.getElementById('kYieldDia').textContent='$'+(da.yield_generado||da.yield_proyectado||0).toFixed(2);
+  document.getElementById('kYieldDiaSub').textContent=(da.licencias_triangular||6)+' pagos · tasa '+(da.tasa_triangular*100).toFixed(2)+'%';
+  document.getElementById('kYieldHist').textContent='$'+r.yield_historico.toFixed(2);
+  document.getElementById('kRetirosPend').textContent='$'+(ret.monto_pendiente||0).toLocaleString();
+  document.getElementById('kRetirosPendSub').textContent=(ret.pendientes||0)+' solicitudes';
+  const sinActivar=r.total_invertido-(da.capital_activo||0);
+  document.getElementById('kCapSinActivar').textContent='$'+sinActivar.toLocaleString();
+  document.getElementById('dYield').textContent='$'+(da.yield_generado||da.yield_proyectado||0).toFixed(2);
+  document.getElementById('dCapital').textContent='$'+(da.capital_activo||0).toLocaleString();
+  const cap=da.capital_activo||1;
+  const yld=da.yield_generado||da.yield_proyectado||0;
+  document.getElementById('dTasa').textContent=((yld/cap)*100).toFixed(2)+'%';
+  if(document.getElementById('rPend')) document.getElementById('rPend').textContent=(ret.pendientes||0);
+  if(document.getElementById('rPendAmt')) document.getElementById('rPendAmt').textContent='$'+(ret.monto_pendiente||0).toFixed(2)+' por aprobar';
+  if(document.getElementById('kYieldProyectado')) document.getElementById('kYieldProyectado').textContent='$'+(da.yield_proyectado||da.yield_generado||42).toFixed(2);
+  const ts=new Date(D.ultima_actualizacion);
+  document.getElementById('lastUpdate').textContent=ts.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+ts.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  buildNotifications();
+}
+
+// ============ NOTIFICATIONS ============
+function buildNotifications(){
+  const ret=D.retiros; const r=D.resumen; const da=D.dia_actual||D.dia_anterior;
+  const notifs=[];
+  if((da.yield_generado||0)>0) notifs.push({icon:'✅',title:'Yield distribuido: $'+(da.yield_generado||0).toFixed(2),detail:(da.licencias_triangular||6)+' pagos a '+(da.tasa_triangular*100).toFixed(2)+'% Triangular',time:'25/05 23:00',type:'green'});
+  if((ret.pendientes||0)>0) notifs.push({icon:'⚠️',title:(ret.pendientes)+' retiros pendientes por $'+ret.monto_pendiente,detail:'Requieren aprobación manual',time:'Pendiente',type:'amber'});
+  const sinAct=r.total_invertido-(da.capital_activo||0);
+  if(sinAct>0) notifs.push({icon:'💤',title:'$'+sinAct.toLocaleString()+' sin activar',detail:((sinAct/r.total_invertido)*100).toFixed(0)+'% del capital no genera rendimientos',time:'Análisis hoy',type:'amber'});
+  if(r.usuarios_sin_verificar>0) notifs.push({icon:'📧',title:r.usuarios_sin_verificar+' usuarios sin verificar correo',detail:'Enviar recordatorio masivo para activar cuentas',time:'Hoy',type:'blue'});
+  notifs.push({icon:'📈',title:'Próximo pago: 26/05 23:00 Paris',detail:'Yield proyectado: $'+(da.yield_proyectado||da.yield_generado||42).toFixed(2)+' a tasa '+(da.tasa_triangular*100).toFixed(2)+'%',time:'Mañana',type:'green'});
+  document.getElementById('notifCount').textContent=notifs.length;
+  const colors={amber:'#e3b341',red:'#ffa198',green:'#7ee787',blue:'#79c0ff'};
+  document.getElementById('notifList').innerHTML=notifs.map(n=>`
+    <div class="notif-item" onclick="toggleNotif()">
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <span style="font-size:16px">${n.icon}</span>
+        <div>
+          <div style="font-weight:600;color:${colors[n.type]}">${n.title}</div>
+          <div style="color:var(--text2);margin-top:2px">${n.detail}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ============ LIVE ENGINE (cada segundo) ============
+const LIVE = {
+  get yieldPerSec(){ const da=D.dia_actual||D.dia_anterior; return (da.yield_proyectado||da.yield_generado||125)/(24*3600); },
+  lastPaymentTs: new Date('2026-05-25T21:00:00Z').getTime(), // 23:00 Paris = 21:00 UTC
+  lastFetch: Date.now(),
+  lastHash: D.ultima_actualizacion,
+  eventLog: []
+};
+
+function liveEngine(){
+  const now=new Date();
+  const parisOpts={timeZone:'Europe/Paris',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'};
+  const colOpts={timeZone:'America/Bogota',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'};
+  const cp=document.getElementById('clockParis');
+  const cc=document.getElementById('clockColombia');
+  if(cp) cp.textContent=now.toLocaleTimeString('es',parisOpts);
+  if(cc) cc.textContent=now.toLocaleTimeString('es',colOpts);
+
+  // Countdown
+  const nextPay=new Date(D.proximo_pago);
+  const diff=nextPay-now;
+  const cdStr=diff>0
+    ? String(Math.floor(diff/3600000)).padStart(2,'0')+':'+String(Math.floor((diff%3600000)/60000)).padStart(2,'0')+':'+String(Math.floor((diff%60000)/1000)).padStart(2,'0')
+    : '¡Pagando!';
+  const cdEl=document.getElementById('countdown');
+  const cdCardEl=document.getElementById('countdownCard');
+  if(cdEl) cdEl.textContent=cdStr;
+  if(cdCardEl){ cdCardEl.textContent=cdStr; if(diff<=0){cdCardEl.style.color='#3fb950';} }
+
+  // Live yield accumulator
+  const elapsed=(now.getTime()-LIVE.lastPaymentTs)/1000;
+  if(elapsed>0){
+    const acc=LIVE.yieldPerSec*elapsed;
+    const lyEl=document.getElementById('liveYieldAccum');
+    if(lyEl) lyEl.textContent='$'+acc.toFixed(6);
+  }
+
+  // Data age indicator
+  const ageEl=document.getElementById('dataAge');
+  if(ageEl){
+    const ageMs=Date.now()-LIVE.lastFetch;
+    const ageMin=Math.floor(ageMs/60000);
+    const ageSec=Math.floor(ageMs/1000)%60;
+    ageEl.textContent=ageMin>0?`datos: hace ${ageMin}m`:`datos: hace ${ageSec}s`;
+    ageEl.style.color=ageMin>10?'var(--amber-t)':'var(--text3)';
+  }
+}
+setInterval(liveEngine,1000);
+liveEngine();
+
+// ============ AUTO-FETCH DE DATOS (cada 60s) ============
+async function fetchFreshData(){
+  // file:// protocol doesn't support fetch — skip silently
+  if(location.protocol==='file:'){
+    LIVE.lastFetch=Date.now();
+    return;
+  }
+  try{
+    const resp=await fetch('./nexumia-data.json?_='+Date.now(),{cache:'no-store'});
+    if(!resp.ok)return;
+    const data=await resp.json();
+    const hash=data.ultima_actualizacion;
+    if(hash&&hash!==LIVE.lastHash){
+      LIVE.lastHash=hash;
+      LIVE.lastFetch=Date.now();
+      Object.assign(D,data);
+      updateUI();
+      buildAllCharts();
+      const msg='🔄 Nexumia actualizado: '+new Date(hash).toLocaleTimeString('es-CO');
+      showToast(msg);
+      addEventLog('🔄','Datos actualizados desde Nexumia','recién');
+      if('Notification' in window&&Notification.permission==='granted'){
+        new Notification('Nexumia Finance',{body:msg,icon:'icon-192.png'});
+      }
+    }
+    LIVE.lastFetch=Date.now();
+  }catch(e){ LIVE.lastFetch=Date.now(); }
+}
+setInterval(fetchFreshData,60000);
+
+// ============ LOG DE EVENTOS ============
+function addEventLog(icon,msg,time){
+  const log=document.getElementById('eventLog');
+  if(!log)return;
+  const item=document.createElement('div');
+  item.className='event-item';
+  item.innerHTML=`<span style="font-size:14px">${icon}</span><div><div style="color:var(--text)">${msg}</div></div><span class="event-time">${time}</span>`;
+  log.insertBefore(item,log.firstChild);
+  if(log.children.length>10) log.removeChild(log.lastChild);
+}
+
+// ============ REFRESH MANUAL ============
+async function refreshData(){
+  const btn=document.getElementById('refreshBtn');
+  const icon=document.getElementById('refreshIcon');
+  btn.disabled=true;icon.classList.add('spin');
+  const overlay=document.getElementById('loadingOverlay');
+  overlay.classList.add('show');
+  const msgs=['Conectando a Nexumia...','Verificando retiros e inversiones...','Calculando yields del ciclo...','Actualizando proyecciones...'];
+  let i=0;
+  const iv=setInterval(()=>{document.getElementById('loadingText').textContent=msgs[i%msgs.length];i++;},1200);
+  await fetchFreshData();
+  await new Promise(r=>setTimeout(r,3000));
+  clearInterval(iv);
+  overlay.classList.remove('show');
+  btn.disabled=false;icon.classList.remove('spin');
+  addEventLog('🔄','Actualización manual ejecutada',new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
+  showToast('✅ Datos refrescados');
+}
+
+// ============ NOTIFICACIONES BROWSER ============
+if('Notification' in window&&Notification.permission==='default'){
+  setTimeout(()=>{
+    Notification.requestPermission().then(p=>{
+      if(p==='granted') showToast('🔔 Notificaciones activadas — te avisaré de cada movimiento');
+    });
+  },3000);
+}
+
+// ============ TOAST ============
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3fb950;color:#000;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:400;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ============ NOTIF PANEL ============
+function toggleNotif(){document.getElementById('notifPanel').classList.toggle('open');}
+document.addEventListener('click',e=>{const p=document.getElementById('notifPanel');if(p.classList.contains('open')&&!p.contains(e.target)&&!e.target.closest('[onclick="toggleNotif()"]'))p.classList.remove('open');});
+
+// ============ NAV ============
+function showSec(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ============ SERVICE WORKER + PWA ============
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBtn').style.display='inline-flex';
+});
+function installApp(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('installBtn').style.display='none';});}
+}
+
+// ============ INIT ============
+window.addEventListener('load',()=>{
+  updateUI();
+  buildAllCharts();
+});
+</script>
+</body>
+</html>

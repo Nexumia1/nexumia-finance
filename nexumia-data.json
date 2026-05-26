@@ -1,0 +1,135 @@
+{
+  "ultima_actualizacion": "2026-05-26T23:43:00",
+  "fecha": "2026-05-26",
+  "resumen": {
+    "total_invertido": 12595,
+    "total_pagado_retiros": 0,
+    "flujo_neto": 12595,
+    "total_usuarios": 32,
+    "usuarios_activos": 32,
+    "usuarios_sin_verificar": 31,
+    "nuevos_este_mes": 32,
+    "yield_historico": 157.00,
+    "bonuses_historicos": 0,
+    "registros_pagos": 29
+  },
+  "dia_actual": {
+    "fecha": "2026-05-26",
+    "es_dia_pago": true,
+    "hora_pago": "23:00 Paris / 16:00 Colombia",
+    "yield_generado": 129.25,
+    "yield_proyectado": 129.25,
+    "yield_pagado_anterior": 42.00,
+    "capital_activo": 12595,
+    "capital_grid": 0,
+    "capital_triangular": 12595,
+    "tasa_grid": 0.0070,
+    "tasa_triangular": 0.0100,
+    "tasa_triangular_anterior": 0.0120,
+    "cambio_tasa_hora": "08:16",
+    "yield_grid": 0,
+    "yield_triangular": 129.25,
+    "licencias_triangular": 20,
+    "licencias_grid": 0,
+    "estado_cron": "ejecutado_23h",
+    "membresias_ajustadas": 1,
+    "membresias_total": 2,
+    "pagos_ejecutados": 23,
+    "pagos_cron_07h": 18,
+    "yield_cron_07h": 115.00
+  },
+  "dia_anterior": {
+    "fecha": "2026-05-25",
+    "yield_generado": 42.00,
+    "capital_activo": 3500,
+    "capital_grid": 0,
+    "capital_triangular": 3500,
+    "tasa_grid": 0.0070,
+    "tasa_triangular": 0.0120,
+    "licencias_triangular": 6,
+    "licencias_grid": 0
+  },
+  "retiros": {
+    "pendientes": 0,
+    "monto_pendiente": 0.00,
+    "aprobados": 0,
+    "rechazados": 0,
+    "pagado_total": 0.00,
+    "pagado_este_mes": 0.00,
+    "detalle_pendientes": []
+  },
+  "pagos_hoy": [
+    {"usuario": "Saury Davila garcia", "username": "Diamante1", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Admin dos", "username": "Cuenta1", "capital": 1000, "tasa": 1.00, "yield": 10.00, "estrategia": "Triangular"},
+    {"usuario": "Nexum IA", "username": "Admin01", "capital": 1000, "tasa": 1.00, "yield": 10.00, "estrategia": "Triangular"},
+    {"usuario": "Cesar Compean", "username": "Mexico420", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Jose Rosario", "username": "KryptoKing", "capital": 1000, "tasa": 1.00, "yield": 10.00, "estrategia": "Triangular"},
+    {"usuario": "Jesus Orjuela", "username": "jesusohz1", "capital": 1000, "tasa": 1.00, "yield": 10.00, "estrategia": "Triangular"},
+    {"usuario": "Nohora García lizarazo", "username": "majo06", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Cliffort Hite", "username": "chite8", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Federico Perez", "username": "Fedeuru911", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Gloria Farfan", "username": "Ganehoy", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Paul Cruz", "username": "Thewolf", "capital": 500, "tasa": 1.00, "yield": 5.00, "estrategia": "Triangular"},
+    {"usuario": "Maru Diaz", "username": "Imqueen", "capital": 1000, "tasa": 1.00, "yield": 10.00, "estrategia": "Triangular"}
+  ],
+  "pagos_ayer": [
+    {"usuario": "Jesus orjuela", "username": "Jesusohz", "capital": 500, "tasa": 1.20, "yield": 6.00, "estrategia": "Triangular"},
+    {"usuario": "Maru Diaz", "username": "Imqueen", "capital": 1000, "tasa": 1.20, "yield": 12.00, "estrategia": "Triangular"},
+    {"usuario": "Paul Cruz", "username": "Thewolf", "capital": 500, "tasa": 1.20, "yield": 6.00, "estrategia": "Triangular"},
+    {"usuario": "Saury Davila garcia", "username": "Diamante1", "capital": 500, "tasa": 1.20, "yield": 6.00, "estrategia": "Triangular"},
+    {"usuario": "Maximiliano Valderrama", "username": "Luciernaga", "capital": 500, "tasa": 1.20, "yield": 6.00, "estrategia": "Triangular"},
+    {"usuario": "Viviana Martínez Castaño", "username": "Mujerdivinayexitosa", "capital": 500, "tasa": 1.20, "yield": 6.00, "estrategia": "Triangular"}
+  ],
+  "estrategias": {
+    "grid": {
+      "estado": "ACTIVE",
+      "tasa_min": 0.002,
+      "tasa_max": 0.007,
+      "tasa_hoy": 0.007,
+      "licencias_activas": 0,
+      "capital_activo": 0,
+      "cambio_hoy": false
+    },
+    "triangular": {
+      "estado": "ACTIVE",
+      "tasa_min": 0.005,
+      "tasa_max": 0.013,
+      "tasa_hoy": 0.010,
+      "tasa_anterior": 0.012,
+      "licencias_activas": 20,
+      "capital_activo": 12595,
+      "cambio_hoy": true,
+      "hora_cambio": "08:16",
+      "cambiado_por": "Nexum"
+    }
+  },
+  "red_multinivel": {
+    "top_sponsors": [
+      {"nombre": "Gloria Farfan", "username": "Ganehoy", "referidos": 7},
+      {"nombre": "Jesus Orjuela", "username": "jesusohz1", "referidos": 4},
+      {"nombre": "Admin dos", "username": "Cuenta1", "referidos": 3},
+      {"nombre": "Paul Cruz", "username": "Thewolf", "referidos": 3},
+      {"nombre": "Maru Diaz", "username": "Imqueen", "referidos": 2}
+    ]
+  },
+  "proyecciones": {
+    "yield_diario_actual": 129.25,
+    "yield_mensual": 3877.50,
+    "yield_anual": 47176.25,
+    "capital_sin_activar": 0,
+    "capital_total": 12595,
+    "tasa_efectiva": 1.026,
+    "roi_mensual_pct": 30.0,
+    "roi_anual_pct": 374.5
+  },
+  "alertas_dia": [
+    {"tipo": "cron", "mensaje": "Pago del día ejecutado — $129.25 distribuidos a 23 cuentas de inversión", "nivel": "success"},
+    {"tipo": "tasa", "mensaje": "Triangular bajó de 1.20% → 1.00% hoy a las 08:16 por Nexum (dentro del rango 0.5%–1.3%)", "nivel": "warning"},
+    {"tipo": "crecimiento", "mensaje": "Capital crece: $12,595 total invertido — 20 membresías activas en Triangular", "nivel": "success"},
+    {"tipo": "usuarios", "mensaje": "32 usuarios totales (+32 este mes), 31 sin verificar correo", "nivel": "warning"},
+    {"tipo": "yield", "mensaje": "Yield HOY: $129.25 vs $42.00 ayer — crecimiento de +207.7% por nuevas activaciones", "nivel": "success"},
+    {"tipo": "cron_pendiente", "mensaje": "1 de 2 membresías sin ajustar hoy (Grid sin usuarios asignados)", "nivel": "info"}
+  ],
+  "proximo_pago": "2026-05-27T23:00:00",
+  "cron_activo": true
+}
